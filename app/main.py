@@ -608,6 +608,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         )
 
+    @app.middleware("http")
+    async def no_cache_dashboard_assets(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path in {"/", "/index.html", "/styles.css", "/app.js"}:
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
+        return response
+
     static_dir = Path(__file__).parent / "static"
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
     return app

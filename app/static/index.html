@@ -1,116 +1,116 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A11 Agentic SOC - Local Security Operations Dashboard">
-  <title>A11 Agentic SOC</title>
-  <link rel="stylesheet" href="/styles.css?v=light-clean-1">
+  <meta name="description" content="A17 Agentic SOC - Local Security Operations Dashboard">
+  <title>A17 Agentic SOC</title>
+  <link rel="stylesheet" href="/styles.css?v=a17-beige-1">
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="#" aria-label="A11 SOC home">
-      <span class="brand-mark">A11</span>
+    <a class="brand" href="#" aria-label="A17 SOC home">
+      <span class="brand-mark">A17</span>
       <span>
         <strong>AGENTIC SOC</strong>
         <small>LOCAL CONSOLE</small>
       </span>
     </a>
 
-    <nav aria-label="Điều hướng chính">
+    <nav aria-label="Main navigation">
       <button class="nav-item active" data-view="overview">
-        <span>Tổng quan</span>
+        <span>Overview</span>
       </button>
       <button class="nav-item" data-view="alerts">
-        <span>Cảnh báo (Alerts)</span>
+        <span>Alert Queue</span>
         <b id="navAlertCount">0</b>
       </button>
       <button class="nav-item" data-view="events">
-        <span>Log gốc (Events)</span>
+        <span>Raw Events</span>
         <b id="navEventCount">0</b>
       </button>
       <button class="nav-item" data-view="incidents">
-        <span>Sự cố (Incidents)</span>
+        <span>Incidents</span>
       </button>
       <button class="nav-item" data-view="response">
-        <span>Phê duyệt HITL</span>
+        <span>Response (HITL)</span>
         <b id="navActionCount">0</b>
       </button>
       <button class="nav-item" data-view="audit">
-        <span>Nhật ký kiểm toán</span>
+        <span>Audit Trail</span>
       </button>
       <button class="nav-item" data-view="pipeline">
-        <span>Luồng xử lý</span>
+        <span>Pipeline Flow</span>
       </button>
     </nav>
 
     <div class="side-status">
       <div class="status-row">
         <span class="pulse" id="streamPulse"></span>
-        <span id="streamLabel">Đang kết nối</span>
+        <span id="streamLabel">Connecting</span>
       </div>
       <div class="status-grid">
         <span>Engine</span><strong id="engineMode">RULES + ML</strong>
-        <span>Phản ứng</span><strong id="responseMode">DRY-RUN</strong>
+        <span>Response</span><strong id="responseMode">DRY-RUN</strong>
         <span>Syslog</span><strong id="syslogStatus">5514/UDP</strong>
       </div>
     </div>
 
-    <button id="logoutButton" class="logout-button">Khóa phiên đăng nhập</button>
+    <button id="logoutButton" class="logout-button">Lock Console</button>
   </aside>
 
   <main>
     <div id="bootNotice" class="boot-notice">
-      <strong>Đang tải bảng điều khiển A11 SOC...</strong>
-      <span>Nếu thông báo không tự ẩn, hãy tải lại trang hoặc nhập lại SOC_ADMIN_TOKEN.</span>
+      <strong>Loading A17 SOC Dashboard...</strong>
+      <span>If this persists, refresh the page or re-enter your SOC_ADMIN_TOKEN.</span>
     </div>
 
     <header class="topbar">
       <div>
-        <p class="eyebrow">A11 AGENTIC SOC / <span id="currentViewLabel">TỔNG QUAN</span></p>
-        <h1 id="pageTitle">Giám sát an ninh mạng</h1>
+        <p class="eyebrow">A17 AGENTIC SOC / <span id="currentViewLabel">OVERVIEW</span></p>
+        <h1 id="pageTitle">Live Defense Posture</h1>
       </div>
       <div class="top-actions">
         <div class="clock-block">
-          <span>GIỜ HỆ THỐNG</span>
+          <span>LOCAL TIME</span>
           <strong id="clock">--:--:--</strong>
         </div>
-        <button id="refreshButton" class="button secondary">Làm mới</button>
-        <button id="demoButton" class="button primary">Chạy kịch bản thử</button>
+        <button id="refreshButton" class="button secondary">Refresh</button>
+        <button id="demoButton" class="button primary">Run Lab Scenario</button>
       </div>
     </header>
 
     <section id="warningBanner" class="warning-banner hidden"></section>
 
-    <!-- VIEW 1: OVERVIEW (CHỈ GIỮ THÔNG TIN CỐT LÕI) -->
+    <!-- VIEW 1: OVERVIEW -->
     <section class="view active" id="view-overview">
       <div class="metrics">
         <article class="metric critical-border">
-          <div class="metric-top"><span>CẢNH BÁO CRITICAL</span></div>
+          <div class="metric-top"><span>CRITICAL ALERTS</span></div>
           <strong id="metricCritical">0</strong>
-          <p>Cần xử lý khẩn cấp</p>
+          <p>Immediate response required</p>
         </article>
         <article class="metric high-border">
-          <div class="metric-top"><span>CẢNH BÁO HIGH</span></div>
+          <div class="metric-top"><span>HIGH ALERTS</span></div>
           <strong id="metricHigh">0</strong>
-          <p>Phát hiện tấn công ưu tiên</p>
+          <p>Priority correlated detections</p>
         </article>
         <article class="metric cyan-border">
-          <div class="metric-top"><span>SỰ CỐ ĐANG MỞ</span></div>
+          <div class="metric-top"><span>OPEN INCIDENTS</span></div>
           <strong id="metricIncidents">0</strong>
-          <p>Hồ sơ Incident đang điều tra</p>
+          <p>Active investigation cases</p>
         </article>
         <article class="metric amber-border">
-          <div class="metric-top"><span>CHỜ DUYỆT HITL</span></div>
+          <div class="metric-top"><span>PENDING HITL</span></div>
           <strong id="metricActions">0</strong>
-          <p>Hành động cần con người duyệt</p>
+          <p>Actions awaiting analyst approval</p>
         </article>
       </div>
 
       <div class="overview-grid">
         <article class="panel signal-panel">
           <div class="panel-head">
-            <div><h2>Phân bố mức độ cảnh báo</h2></div>
+            <div><h2>Severity Distribution</h2></div>
             <span class="live-tag"><i></i> LIVE</span>
           </div>
           <div class="severity-layout">
@@ -120,25 +120,25 @@
             <div class="severity-legend" id="severityLegend"></div>
           </div>
           <div class="volume-strip">
-            <div><span>TỔNG SỰ KIỆN ĐÃ GOM</span><strong id="metricEvents">0</strong></div>
-            <div><span>CỬA SỔ TƯƠNG QUAN</span><strong>300 GIÂY</strong></div>
-            <div><span>TRIỂN KHAI</span><strong>CỤC BỘ</strong></div>
+            <div><span>CORRELATED EVENTS</span><strong id="metricEvents">0</strong></div>
+            <div><span>WINDOW</span><strong>300 SEC</strong></div>
+            <div><span>DEPLOYMENT</span><strong>LOCAL</strong></div>
           </div>
         </article>
 
         <article class="panel source-panel">
           <div class="panel-head">
-            <div><h2>Nguồn log &amp; Bộ thu Syslog</h2></div>
-            <span id="syslogLiveBadge" class="source-state idle">Đang kiểm tra</span>
+            <div><h2>Log Sources &amp; Syslog Collector</h2></div>
+            <span id="syslogLiveBadge" class="source-state idle">Checking</span>
           </div>
           <div class="source-body">
             <div class="subhead-row">
-              <span>Nguồn log đã ghi nhận</span>
-              <strong id="sourceSummaryCount">0 nguồn</strong>
+              <span>Active Log Sources</span>
+              <strong id="sourceSummaryCount">0 sources</strong>
             </div>
             <div id="sourceCards" class="source-cards"></div>
             <div class="subhead-row syslog-subhead">
-              <span>Bộ thu UDP Syslog</span>
+              <span>UDP Syslog Collector</span>
               <span id="syslogLastSeen" class="muted-inline">UDP/5514</span>
             </div>
             <div id="syslogCounters" class="syslog-counters"></div>
@@ -148,27 +148,27 @@
 
       <article class="panel" id="overviewLatestPanel">
         <div class="panel-head">
-          <div><h2>Cảnh báo mới nhất</h2></div>
-          <button class="text-button" data-jump="alerts">Xem toàn bộ danh sách →</button>
+          <div><h2>Latest Detections</h2></div>
+          <button class="text-button" data-jump="alerts">Open Alert Queue -&gt;</button>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="alerts-table">
             <thead>
               <tr>
-                <th>Mức độ</th>
-                <th>Phát hiện / Phân loại</th>
-                <th>Nguồn → Đích</th>
+                <th>Severity</th>
+                <th>Detection / Classification</th>
+                <th>Source -&gt; Asset</th>
                 <th>MITRE</th>
-                <th>Số log</th>
-                <th>Cập nhật</th>
+                <th>Events</th>
+                <th>Last Seen</th>
               </tr>
             </thead>
             <tbody id="overviewAlertRows"></tbody>
           </table>
         </div>
         <div id="overviewEmpty" class="empty-state">
-          <h3>Chưa có cảnh báo nào</h3>
-          <p>Chạy kịch bản tấn công từ Kali hoặc bấm "Chạy kịch bản thử" để kiểm tra.</p>
+          <h3>No detections yet</h3>
+          <p>Run a lab attack scenario or click "Run Lab Scenario" to generate sample events.</p>
         </div>
       </article>
     </section>
@@ -177,17 +177,17 @@
     <section class="view" id="view-alerts">
       <article class="panel">
         <div class="panel-head toolbar-head">
-          <div><h2>Danh sách cảnh báo (Alert Queue)</h2></div>
+          <div><h2>Alert Queue</h2></div>
           <div class="filters">
-            <select id="severityFilter" aria-label="Lọc theo mức độ">
-              <option value="">Tất cả mức độ</option>
+            <select id="severityFilter" aria-label="Filter by severity">
+              <option value="">All Severity</option>
               <option value="critical">CRITICAL</option>
               <option value="high">HIGH</option>
               <option value="medium">MEDIUM</option>
               <option value="low">LOW</option>
             </select>
-            <select id="statusFilter" aria-label="Lọc theo trạng thái">
-              <option value="">Tất cả trạng thái</option>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="">All Status</option>
               <option value="open">open</option>
               <option value="investigating">investigating</option>
               <option value="contained">contained</option>
@@ -197,23 +197,23 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="alerts-table">
             <thead>
               <tr>
-                <th>Mức độ</th>
-                <th>Phát hiện / Phân loại</th>
-                <th>IP Nguồn</th>
-                <th>IP Đích / Tài sản</th>
-                <th>Độ tin cậy</th>
-                <th>Trạng thái</th>
-                <th>Cập nhật</th>
+                <th>Severity</th>
+                <th>Detection / Classification</th>
+                <th>Source IP</th>
+                <th>Destination / Asset</th>
+                <th>Confidence</th>
+                <th>Status</th>
+                <th>Last Seen</th>
               </tr>
             </thead>
             <tbody id="alertRows"></tbody>
           </table>
         </div>
         <div id="alertEmpty" class="empty-state compact">
-          <p>Không có cảnh báo phù hợp bộ lọc.</p>
+          <p>No alerts match the current filter.</p>
         </div>
       </article>
     </section>
@@ -222,25 +222,23 @@
     <section class="view" id="view-events">
       <article class="panel">
         <div class="panel-head toolbar-head">
-          <div>
-            <h2>Nhật ký sự kiện gốc (Raw Events)</h2>
-          </div>
+          <div><h2>Raw Security Events</h2></div>
           <div class="filters">
-            <select id="eventSourceFilter" aria-label="Lọc theo nguồn log">
-              <option value="">Tất cả nguồn</option>
+            <select id="eventSourceFilter" aria-label="Filter by source">
+              <option value="">All Sources</option>
             </select>
-            <span id="eventResultCount" class="count-pill">0 bản ghi</span>
+            <span id="eventResultCount" class="count-pill">0 events</span>
           </div>
         </div>
         <div class="table-wrap">
           <table class="event-table">
             <thead>
               <tr>
-                <th>Thời điểm nhận</th>
-                <th>Nguồn</th>
-                <th>Loại sự kiện</th>
-                <th>Alert liên quan</th>
-                <th>Nội dung log gốc</th>
+                <th>Received At</th>
+                <th>Source</th>
+                <th>Event Type</th>
+                <th>Alert ID</th>
+                <th>Raw Evidence</th>
                 <th></th>
               </tr>
             </thead>
@@ -248,8 +246,8 @@
           </table>
         </div>
         <div id="eventEmpty" class="empty-state compact">
-          <h3>Chưa có sự kiện nào được lưu</h3>
-          <p>Kiểm tra kết nối Syslog UDP 5514 từ OPNsense/Ubuntu hoặc dịch vụ Apache Shipper.</p>
+          <h3>No events stored yet</h3>
+          <p>Verify OPNsense/Ubuntu Syslog UDP 5514 forwarding or the Apache log shipper service.</p>
         </div>
       </article>
     </section>
@@ -257,35 +255,35 @@
     <!-- VIEW 4: INCIDENTS -->
     <section class="view" id="view-incidents">
       <div class="section-heading">
-        <h2>Hồ sơ sự cố (Active Incidents)</h2>
+        <h2>Active Incidents</h2>
       </div>
       <div class="card-grid" id="incidentCards"></div>
       <div id="incidentEmpty" class="panel empty-state">
-        <h3>Chưa có sự cố nào</h3>
-        <p>Hệ thống tự động mở Incident khi cảnh báo đạt mức HIGH hoặc CRITICAL.</p>
+        <h3>No open incidents</h3>
+        <p>Incidents are automatically created when an alert reaches HIGH or CRITICAL severity.</p>
       </div>
     </section>
 
     <!-- VIEW 5: RESPONSE (HITL) -->
     <section class="view" id="view-response">
       <div class="section-heading">
-        <h2>Hàng đợi phê duyệt phản ứng (Human-in-the-Loop)</h2>
-        <span class="policy-chip">BẮT BUỘC CON NGƯỜI PHÊ DUYỆT</span>
+        <h2>Response Approvals (Human-in-the-Loop)</h2>
+        <span class="policy-chip">POLICY: ANALYST APPROVAL REQUIRED</span>
       </div>
       <div class="response-layout">
         <div id="actionCards" class="action-list"></div>
         <aside class="panel policy-panel">
-          <h3>Nguyên tắc an toàn HITL</h3>
+          <h3>HITL Safety Guardrails</h3>
           <ul>
-            <li>Không tự động khóa IP nội bộ hoặc địa chỉ không hợp lệ.</li>
-            <li>Mọi quyết định Approve / Reject đều ghi bất biến vào Audit Trail.</li>
-            <li>Cần đăng nhập bằng <code>SOC_ADMIN_TOKEN</code> để thực hiện phê duyệt.</li>
+            <li>Private, loopback, and gateway IPs are never blocked automatically.</li>
+            <li>Every Approve or Reject decision is recorded immutably in Audit Trail.</li>
+            <li>Valid <code>SOC_ADMIN_TOKEN</code> authentication is required for decisions.</li>
           </ul>
         </aside>
       </div>
       <div id="actionEmpty" class="panel empty-state">
-        <h3>Không có hành động chờ duyệt</h3>
-        <p>Tất cả yêu cầu phản ứng rủi ro cao đã được xử lý.</p>
+        <h3>Approval queue is clear</h3>
+        <p>No disruptive response actions are waiting for analyst review.</p>
       </div>
     </section>
 
@@ -293,17 +291,17 @@
     <section class="view" id="view-audit">
       <article class="panel">
         <div class="panel-head">
-          <div><h2>Nhật ký kiểm toán (Audit Trail)</h2></div>
+          <div><h2>Audit Trail</h2></div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Thời điểm</th>
-                <th>Chủ thể</th>
-                <th>Hành động</th>
-                <th>Đối tượng</th>
-                <th>Kết quả</th>
+                <th>Timestamp</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Object</th>
+                <th>Outcome</th>
               </tr>
             </thead>
             <tbody id="auditRows"></tbody>
@@ -312,37 +310,37 @@
       </article>
     </section>
 
-    <!-- VIEW 7: PIPELINE FLOW (GỌN SẠCH, NỀN SÁNG, DỄ TRÌNH BÀY) -->
+    <!-- VIEW 7: PIPELINE FLOW -->
     <section class="view" id="view-pipeline">
       <article class="panel pipeline-summary-panel">
         <div class="panel-head">
-          <div><h2>Luồng xử lý dữ liệu A11 Agentic SOC</h2></div>
-          <button class="button primary" id="pipeRunDemoBtn">Chạy kịch bản thử</button>
+          <div><h2>A17 Agentic SOC Data Pipeline</h2></div>
+          <button class="button primary" id="pipeRunDemoBtn">Run Lab Scenario</button>
         </div>
         <div class="pipeline-steps-clean">
           <div class="pipe-stage" data-jump="events">
-            <span class="stage-num">01</span>
-            <h3>Thu thập &amp; Chuẩn hóa</h3>
-            <p>Nhận log từ OPNsense (UDP 5514), Apache Shipper (HTTP 8000), Ubuntu auth.log và chuẩn hóa lược đồ chung.</p>
-            <div class="stage-stat"><strong id="pipeStatEvents">0</strong> sự kiện</div>
+            <span class="stage-num">STEP 01</span>
+            <h3>Ingest &amp; Normalize</h3>
+            <p>Collect logs from OPNsense (UDP 5514), Apache Shipper (HTTP 8000), and Ubuntu auth.log into a unified schema.</p>
+            <div class="stage-stat"><strong id="pipeStatEvents">0</strong> events</div>
           </div>
           <div class="pipe-stage" data-jump="alerts">
-            <span class="stage-num">02</span>
-            <h3>Tương quan 300s</h3>
-            <p>Gom nhóm sự kiện trùng SHA-256 fingerprint trong cửa sổ 300 giây, chống bão cảnh báo.</p>
-            <div class="stage-stat"><strong id="pipeStatAlerts">0</strong> cảnh báo</div>
+            <span class="stage-num">STEP 02</span>
+            <h3>300s Correlation</h3>
+            <p>Group matching SHA-256 fingerprints within a 300-second window to prevent alert fatigue.</p>
+            <div class="stage-stat"><strong id="pipeStatAlerts">0</strong> alerts</div>
           </div>
           <div class="pipe-stage" data-jump="incidents">
-            <span class="stage-num">03</span>
-            <h3>Đa tác nhân AI</h3>
-            <p>Enrichment (Asset/IOC) + ML Naive Bayes + Triage (Luật/MITRE) + RAG (10 Playbook) + Ollama LLM.</p>
-            <div class="stage-stat"><strong id="pipeStatIncidents">0</strong> sự cố</div>
+            <span class="stage-num">STEP 03</span>
+            <h3>Multi-Agent AI</h3>
+            <p>Enrichment (Asset/IOC) + ML Naive Bayes + Triage Rules/MITRE + RAG Playbooks + Local Ollama LLM.</p>
+            <div class="stage-stat"><strong id="pipeStatIncidents">0</strong> incidents</div>
           </div>
           <div class="pipe-stage" data-jump="response">
-            <span class="stage-num">04</span>
+            <span class="stage-num">STEP 04</span>
             <h3>HITL &amp; SOAR</h3>
-            <p>Tự động gửi email cảnh báo qua n8n → Mailpit; khóa IP rủi ro cao bắt buộc qua cổng duyệt HITL.</p>
-            <div class="stage-stat"><strong id="pipeStatActions">0</strong> chờ duyệt</div>
+            <p>Auto-notify via n8n and Mailpit; disruptive actions (block_ip) require explicit analyst approval.</p>
+            <div class="stage-stat"><strong id="pipeStatActions">0</strong> pending</div>
           </div>
         </div>
       </article>
@@ -352,47 +350,47 @@
   <!-- AUTH MODAL -->
   <dialog id="authDialog" class="modal auth-modal">
     <form method="dialog" id="authForm">
-      <div class="modal-mark">A11</div>
-      <h2>Đăng nhập bảng điều khiển SOC</h2>
-      <p class="muted">Nhập mã xác thực <code>SOC_ADMIN_TOKEN</code> đã cấu hình trên máy chủ.</p>
+      <div class="modal-mark">A17</div>
+      <h2>Sign In to A17 SOC</h2>
+      <p class="muted">Enter the <code>SOC_ADMIN_TOKEN</code> configured on the server.</p>
       <label>
-        Mã quản trị (Admin Token)
-        <input id="tokenInput" type="password" autocomplete="current-password" required placeholder="Nhập SOC_ADMIN_TOKEN">
+        Admin Token
+        <input id="tokenInput" type="password" autocomplete="current-password" required placeholder="Enter SOC_ADMIN_TOKEN">
       </label>
       <p id="authError" class="form-error"></p>
-      <button class="button primary full" value="default">Mở khóa giao diện</button>
+      <button class="button primary full" value="default">Unlock Console</button>
     </form>
   </dialog>
 
   <!-- DETAIL MODAL -->
   <dialog id="detailDialog" class="modal detail-modal">
-    <button class="modal-close" id="detailClose" aria-label="Đóng">×</button>
+    <button class="modal-close" id="detailClose" aria-label="Close">&times;</button>
     <div id="detailContent"></div>
   </dialog>
 
   <!-- HITL DECISION MODAL -->
   <dialog id="decisionDialog" class="modal decision-modal">
     <form method="dialog" id="decisionForm">
-      <h2 id="decisionTitle">Phê duyệt phản ứng</h2>
+      <h2 id="decisionTitle">Approve Response Action</h2>
       <input type="hidden" id="decisionActionId">
       <input type="hidden" id="decisionValue">
       <label>
-        Tên chuyên viên (Analyst)
+        Analyst Name
         <input id="analystInput" required minlength="2" value="SOC Analyst">
       </label>
       <label>
-        Lý do / Ghi chú kiểm chứng
-        <textarea id="decisionReason" rows="4" placeholder="Ghi rõ bằng chứng log gốc và lý do phê duyệt hoặc từ chối"></textarea>
+        Reason / Evidence Note
+        <textarea id="decisionReason" rows="4" placeholder="Record raw telemetry verification and decision rationale"></textarea>
       </label>
       <p id="decisionWarning" class="decision-warning"></p>
       <div class="modal-actions">
-        <button type="button" class="button secondary" id="decisionCancel">Hủy</button>
-        <button class="button primary" id="decisionSubmit" value="default">Xác nhận</button>
+        <button type="button" class="button secondary" id="decisionCancel">Cancel</button>
+        <button class="button primary" id="decisionSubmit" value="default">Confirm</button>
       </div>
     </form>
   </dialog>
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
-  <script src="/app.js?v=light-clean-1"></script>
+  <script src="/app.js?v=a17-beige-1"></script>
 </body>
 </html>
