@@ -222,6 +222,7 @@ function render() {
 }
 
 function renderActivityCharts() {
+  if (!$("#activityChart") || !$("#activityHeatmap")) return;
   const now = Date.now();
   const windowMs = 24 * 60 * 60 * 1000;
   const bucketMs = windowMs / 12;
@@ -324,8 +325,8 @@ function renderRuntime() {
 function renderSources() {
   const sources = state.sources || [];
   const sourceLabels = {
-    opnsense: "OPNsense firewall", apache: "Apache web", suricata: "Suricata IDS",
-    windows: "Windows events", ubuntu: "Ubuntu/Linux", splunk: "Splunk HEC", generic: "Generic / unmapped",
+    opnsense: "OPNsense Firewall", apache: "Apache Web", suricata: "Suricata IDS",
+    windows: "Windows Events", ubuntu: "Ubuntu / Linux", generic: "Generic / Unmapped",
   };
   $("#sourceSummaryCount").textContent = `${sources.length} nguồn có dữ liệu`;
   $("#navEventCount").textContent = state.stats.security_events ?? sources.reduce((n, item) => n + item.events, 0);
@@ -413,9 +414,9 @@ function renderStats() {
   $("#metricHigh").textContent = counts.high || 0;
   $("#metricIncidents").textContent = state.stats.open_incidents || 0;
   $("#metricActions").textContent = state.stats.pending_actions || 0;
-  $("#metricTotal").textContent = total;
-  $("#metricEvents").textContent = state.stats.correlated_events || 0;
-  $("#navAlertCount").textContent = total;
+  $("#metricTotal").textContent = total.toLocaleString("vi-VN");
+  $("#metricEvents").textContent = Number(state.stats.correlated_events || 0).toLocaleString("vi-VN");
+  $("#navAlertCount").textContent = total.toLocaleString("vi-VN");
   $("#navActionCount").textContent = state.stats.pending_actions || 0;
 
   const evCount = state.events.length || state.stats.correlated_events || 0;
@@ -431,7 +432,7 @@ function renderStats() {
   if ($("#pipeStatIncidents")) $("#pipeStatIncidents").textContent = incCount;
   if ($("#pipeStatActions")) $("#pipeStatActions").textContent = actCount;
   const config = [
-    ["critical", "#ff3e60"], ["high", "#ff8548"], ["medium", "#f4bd5e"], ["low", "#4fe1ff"],
+    ["critical", "#dc2626"], ["high", "#ea580c"], ["medium", "#d97706"], ["low", "#0284c7"],
   ];
   let cursor = 0;
   const segments = config.map(([name, color]) => {
@@ -441,7 +442,7 @@ function renderStats() {
   });
   $("#severityDonut").style.background = total
     ? `conic-gradient(${segments.join(",")})`
-    : "conic-gradient(rgba(151,177,196,.12) 0 100%)";
+    : "conic-gradient(#e2e8f0 0 100%)";
   $("#severityLegend").innerHTML = config.map(([name, color]) => `
     <div class="legend-row" style="--legend:${color}"><i></i><span>${name}</span><b>${counts[name] || 0}</b></div>
   `).join("");
@@ -619,13 +620,13 @@ function renderAudit() {
 
 function switchView(view) {
   const labels = {
-    overview: ["OVERVIEW", "Live defense posture"],
-    pipeline: ["PIPELINE FLOW", "Sơ đồ kiến trúc & luồng dữ liệu toàn cảnh (End-to-End Flow)"],
-    alerts: ["ALERT QUEUE", "Detection workbench"],
-    events: ["RAW EVENTS", "Security event explorer"],
-    incidents: ["INCIDENTS", "Cases and reports"],
-    response: ["RESPONSE", "Human approval gates"],
-    audit: ["AUDIT TRAIL", "Operational accountability"],
+    overview: ["TỔNG QUAN", "Giám sát an ninh mạng"],
+    pipeline: ["LUỒNG XỬ LÝ", "Kiến trúc xử lý dữ liệu A11 SOC"],
+    alerts: ["CẢNH BÁO", "Danh sách cảnh báo (Alert Queue)"],
+    events: ["LOG GỐC", "Nhật ký sự kiện gốc (Raw Events)"],
+    incidents: ["SỰ CỐ", "Hồ sơ sự cố (Active Incidents)"],
+    response: ["PHÊ DUYỆT HITL", "Hàng đợi phê duyệt phản ứng"],
+    audit: ["KIỂM TOÁN", "Nhật ký kiểm toán (Audit Trail)"],
   };
   $$(".view").forEach((item) => item.classList.toggle("active", item.id === `view-${view}`));
   $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
@@ -635,13 +636,13 @@ function switchView(view) {
 
 async function generateDemo() {
   const button = $("#demoButton");
-  button.disabled = true; button.textContent = "Generating…";
+  button.disabled = true; button.textContent = "Đang chạy…";
   try {
     const result = await api("/api/v1/demo/generate", { method: "POST", timeoutMs: 20000 });
-    toast(`${result.generated} synthetic lab events ingested`, "success");
+    toast(`Đã nạp ${result.generated} sự kiện thử nghiệm`, "success");
     await refreshAll(true);
   } catch (error) { toast(error.message, "error"); }
-  finally { button.disabled = false; button.textContent = "Run lab scenario"; }
+  finally { button.disabled = false; button.textContent = "Chạy kịch bản thử"; }
 }
 
 $("#authForm").addEventListener("submit", (event) => { event.preventDefault(); authenticate($("#tokenInput").value); });

@@ -3,270 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A11 Agentic SOC - local-first security operations dashboard">
-  <title>A11 // Agentic SOC</title>
-  <!-- Visual direction adapted from “SOC Dashboard (Cyber Security)” by Arun V S, CC BY 4.0: https://www.figma.com/community/file/1596233030947325421/soc-dashboard-cyber-security -->
-  <link rel="stylesheet" href="/styles.css?v=flow-soc-2">
+  <meta name="description" content="A11 Agentic SOC - Local Security Operations Dashboard">
+  <title>A11 Agentic SOC</title>
+  <link rel="stylesheet" href="/styles.css?v=light-clean-1">
 </head>
 <body>
-  <div class="ambient ambient-a"></div>
-  <div class="ambient ambient-b"></div>
-
   <aside class="sidebar">
     <a class="brand" href="#" aria-label="A11 SOC home">
       <span class="brand-mark">A11</span>
       <span>
         <strong>AGENTIC SOC</strong>
-        <small>LOCAL COMMAND</small>
+        <small>LOCAL CONSOLE</small>
       </span>
     </a>
+
     <nav aria-label="Điều hướng chính">
       <button class="nav-item active" data-view="overview">
-        <span class="nav-icon">⌁</span><span>Overview</span>
-      </button>
-      <button class="nav-item" data-view="pipeline">
-        <span class="nav-icon">⇄</span><span>Pipeline Flow</span>
-        <b id="navFlowStatus">LIVE</b>
+        <span>Tổng quan</span>
       </button>
       <button class="nav-item" data-view="alerts">
-        <span class="nav-icon">◈</span><span>Alert queue</span>
+        <span>Cảnh báo (Alerts)</span>
         <b id="navAlertCount">0</b>
       </button>
       <button class="nav-item" data-view="events">
-        <span class="nav-icon">≋</span><span>Raw events</span>
+        <span>Log gốc (Events)</span>
         <b id="navEventCount">0</b>
       </button>
       <button class="nav-item" data-view="incidents">
-        <span class="nav-icon">◇</span><span>Incidents</span>
+        <span>Sự cố (Incidents)</span>
       </button>
       <button class="nav-item" data-view="response">
-        <span class="nav-icon">⌾</span><span>Response (HITL)</span>
+        <span>Phê duyệt HITL</span>
         <b id="navActionCount">0</b>
       </button>
       <button class="nav-item" data-view="audit">
-        <span class="nav-icon">≡</span><span>Audit trail</span>
+        <span>Nhật ký kiểm toán</span>
+      </button>
+      <button class="nav-item" data-view="pipeline">
+        <span>Luồng xử lý</span>
       </button>
     </nav>
+
     <div class="side-status">
       <div class="status-row">
         <span class="pulse" id="streamPulse"></span>
-        <span id="streamLabel">Connecting</span>
+        <span id="streamLabel">Đang kết nối</span>
       </div>
       <div class="status-grid">
-        <span>Engine</span><strong id="engineMode">RULES</strong>
-        <span>Response</span><strong id="responseMode">DRY-RUN</strong>
+        <span>Engine</span><strong id="engineMode">RULES + ML</strong>
+        <span>Phản ứng</span><strong id="responseMode">DRY-RUN</strong>
         <span>Syslog</span><strong id="syslogStatus">5514/UDP</strong>
       </div>
     </div>
-    <button id="logoutButton" class="logout-button">Lock console</button>
+
+    <button id="logoutButton" class="logout-button">Khóa phiên đăng nhập</button>
   </aside>
 
   <main>
     <div id="bootNotice" class="boot-notice">
-      <strong>A11 SOC dashboard is loading</strong>
-      <span>If this message remains, refresh the page or re-enter the SOC admin token.</span>
+      <strong>Đang tải bảng điều khiển A11 SOC...</strong>
+      <span>Nếu thông báo không tự ẩn, hãy tải lại trang hoặc nhập lại SOC_ADMIN_TOKEN.</span>
     </div>
 
     <header class="topbar">
       <div>
-        <p class="eyebrow">SECURITY OPERATIONS / <span id="currentViewLabel">OVERVIEW</span></p>
-        <h1 id="pageTitle">Live defense posture</h1>
+        <p class="eyebrow">A11 AGENTIC SOC / <span id="currentViewLabel">TỔNG QUAN</span></p>
+        <h1 id="pageTitle">Giám sát an ninh mạng</h1>
       </div>
       <div class="top-actions">
         <div class="clock-block">
-          <span>LOCAL TIME</span>
+          <span>GIỜ HỆ THỐNG</span>
           <strong id="clock">--:--:--</strong>
         </div>
-        <button id="refreshButton" class="button secondary">↻ Refresh</button>
-        <button id="demoButton" class="button primary">Run lab scenario</button>
+        <button id="refreshButton" class="button secondary">Làm mới</button>
+        <button id="demoButton" class="button primary">Chạy kịch bản thử</button>
       </div>
     </header>
 
     <section id="warningBanner" class="warning-banner hidden"></section>
 
+    <!-- VIEW 1: OVERVIEW (CHỈ GIỮ THÔNG TIN CỐT LÕI) -->
     <section class="view active" id="view-overview">
-      <div class="hero-grid">
-        <article class="panel hero-card">
-          <p class="eyebrow">LOCAL-FIRST CYBER DEFENSE</p>
-          <h2>A11 Agentic SOC Command Center</h2>
-          <p class="hero-copy">
-            Thu thập log thời gian thực từ OPNsense, chuẩn hóa sự kiện, phân tích bằng Rules + ML + RAG,
-            sau đó tự động mở incident và gọi n8n khi alert đạt mức HIGH/CRITICAL.
-          </p>
-          <div class="hero-badges">
-            <span>Syslog UDP 5514</span>
-            <span>REST/HEC TCP 8000</span>
-            <span>n8n Webhook 5678</span>
-            <span>Mailpit 8025</span>
-          </div>
-        </article>
-        <article class="panel network-card">
-          <div class="node attacker"><i></i><span>OPNsense Firewall</span><b>WAN 192.168.228.142 · LAN 192.168.1.1</b></div>
-          <div class="node soc"><i></i><span>Hệ thống A11 SOC</span><b><a href="http://192.168.1.10:8000/" target="_blank" rel="noopener">http://192.168.1.10:8000/</a></b></div>
-          <div class="node auto"><i></i><span>n8n Automation</span><b><a href="http://127.0.0.1:5678/workflow/" target="_blank" rel="noopener">http://127.0.0.1:5678/workflow/</a></b></div>
-          <div class="node firewall"><i></i><span>Mailpit Inbox</span><b><a href="http://127.0.0.1:8025/" target="_blank" rel="noopener">http://127.0.0.1:8025/</a></b></div>
-        </article>
-      </div>
-
       <div class="metrics">
         <article class="metric critical-border">
-          <div class="metric-top"><span>CRITICAL SIGNALS</span><i>24H</i></div>
+          <div class="metric-top"><span>CẢNH BÁO CRITICAL</span></div>
           <strong id="metricCritical">0</strong>
-          <p>Requires immediate analyst review</p>
+          <p>Cần xử lý khẩn cấp</p>
         </article>
         <article class="metric high-border">
-          <div class="metric-top"><span>HIGH ALERTS</span><i>LIVE</i></div>
+          <div class="metric-top"><span>CẢNH BÁO HIGH</span></div>
           <strong id="metricHigh">0</strong>
-          <p>Correlated priority detections</p>
+          <p>Phát hiện tấn công ưu tiên</p>
         </article>
         <article class="metric cyan-border">
-          <div class="metric-top"><span>OPEN INCIDENTS</span><i>QUEUE</i></div>
+          <div class="metric-top"><span>SỰ CỐ ĐANG MỞ</span></div>
           <strong id="metricIncidents">0</strong>
-          <p>Cases under active investigation</p>
+          <p>Hồ sơ Incident đang điều tra</p>
         </article>
         <article class="metric amber-border">
-          <div class="metric-top"><span>APPROVAL GATES</span><i>HITL</i></div>
+          <div class="metric-top"><span>CHỜ DUYỆT HITL</span></div>
           <strong id="metricActions">0</strong>
-          <p>Disruptive actions awaiting a human</p>
+          <p>Hành động cần con người duyệt</p>
         </article>
       </div>
-
-      <div class="telemetry-overview">
-        <article class="panel source-panel">
-          <div class="panel-head">
-            <div><p class="eyebrow">LOG INGESTION</p><h2>Nguồn dữ liệu đang vào SOC</h2></div>
-            <span id="sourceSummaryCount" class="source-summary-count">0 nguồn</span>
-          </div>
-          <div id="sourceCards" class="source-cards"></div>
-          <p class="panel-footnote">Số liệu nguồn tính từ security events đã lưu; bộ đếm Syslog là datagram nhận từ lúc API khởi động.</p>
-        </article>
-        <article class="panel syslog-panel">
-          <div class="panel-head">
-            <div><p class="eyebrow">UDP COLLECTOR</p><h2>OPNsense / Syslog</h2></div>
-            <span id="syslogLiveBadge" class="source-state idle">Đang kiểm tra</span>
-          </div>
-          <div id="syslogCounters" class="syslog-counters"></div>
-          <p id="syslogLastSeen" class="panel-footnote">Chưa có datagram Syslog kể từ khi API khởi động.</p>
-        </article>
-      </div>
-
-      <div class="analytics-grid">
-        <article class="panel activity-panel">
-          <div class="panel-head">
-            <div><p class="eyebrow">TELEMETRY TREND</p><h2>Event activity · last 24 hours</h2></div>
-            <span class="source-summary-count" id="activityTrendSummary">0 events</span>
-          </div>
-          <div class="trend-legend"><span><i class="trend-key events"></i>All events</span><span><i class="trend-key alerts"></i>High / critical alerts</span></div>
-          <div id="activityChart" class="activity-chart" role="img" aria-label="Event activity chart for the last 24 hours"></div>
-        </article>
-        <article class="panel heatmap-panel">
-          <div class="panel-head">
-            <div><p class="eyebrow">WEEKLY ACTIVITY</p><h2>Event intensity · last 7 days</h2></div>
-            <span class="source-summary-count" id="heatmapSummary">0 events</span>
-          </div>
-          <div id="activityHeatmap" class="activity-heatmap" role="img" aria-label="Event activity by day and two-hour period"></div>
-          <div class="heatmap-scale"><span>Less</span><i></i><i></i><i></i><i></i><span>More</span></div>
-        </article>
-      </div>
-
-      <article class="panel flow-pipeline-card">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">SƠ ĐỒ LUỒNG ĐẦU CUỐI · 6 GIAI ĐOẠN XỬ LÝ TỰ CHỦ</p>
-            <h2>End-to-End SOC Data Pipeline Architecture</h2>
-          </div>
-          <div class="panel-head-actions">
-            <button class="button primary small" data-jump="pipeline">Khám phá Sơ đồ luồng toàn màn hình ↗</button>
-          </div>
-        </div>
-        <div class="pipeline-steps-grid" aria-label="Luồng dữ liệu SOC 6 bước">
-          <!-- Step 1 -->
-          <div class="pipe-step" data-jump="events" title="Bấm để xem Raw Events">
-            <div class="step-num">01</div>
-            <div class="step-badge udp">UDP / REST</div>
-            <strong>Nạp Log Đa Nguồn</strong>
-            <p>OPNsense UDP :5514 + Apache Shipper POST :8000</p>
-            <div class="step-metric"><span id="pipeMetricEvents">0</span> events</div>
-          </div>
-          <div class="pipe-arrow">➜</div>
-          <!-- Step 2 -->
-          <div class="pipe-step" data-jump="events" title="Bấm để xem Raw Events">
-            <div class="step-num">02</div>
-            <div class="step-badge parse">6 PARSERS</div>
-            <strong>Chuẩn Hóa & Bóc Tách</strong>
-            <p>_opnsense_filterlog 17 CSV & SUSPICIOUS_PATH</p>
-            <div class="step-metric"><span>Unified</span> Schema</div>
-          </div>
-          <div class="pipe-arrow">➜</div>
-          <!-- Step 3 -->
-          <div class="pipe-step" data-jump="alerts" title="Bấm để xem Alert Queue">
-            <div class="step-num">03</div>
-            <div class="step-badge corr">SHA-256 · 300S</div>
-            <strong>Tương Quan Cửa Sổ</strong>
-            <p>Gom nhóm 300s, triệt tiêu 95% bão log trùng lặp</p>
-            <div class="step-metric"><span id="pipeMetricAlerts">0</span> alerts</div>
-          </div>
-          <div class="pipe-arrow">➜</div>
-          <!-- Step 4 -->
-          <div class="pipe-step" data-jump="incidents" title="Bấm để xem Incidents">
-            <div class="step-num">04</div>
-            <div class="step-badge ai">6 AGENTS AI</div>
-            <strong>ML + Triage + RAG</strong>
-            <p>Naive Bayes (0.515ms), MITRE Rules, Ollama Qwen</p>
-            <div class="step-metric"><span id="pipeMetricIncidents">0</span> incidents</div>
-          </div>
-          <div class="pipe-arrow">➜</div>
-          <!-- Step 5 -->
-          <div class="pipe-step" data-jump="response" title="Bấm để duyệt phản ứng HITL">
-            <div class="step-num">05</div>
-            <div class="step-badge hitl">HITL GATE</div>
-            <strong>Phê Duyệt An Toàn</strong>
-            <p>Rào chắn is_safe_block_target cấm tự khóa IP nội bộ</p>
-            <div class="step-metric"><span id="pipeMetricActions">0</span> pending</div>
-          </div>
-          <div class="pipe-arrow">➜</div>
-          <!-- Step 6 -->
-          <div class="pipe-step" data-jump="response" title="Bấm để xem SOAR Execution">
-            <div class="step-num">06</div>
-            <div class="step-badge soar">SOAR KÉP</div>
-            <strong>n8n + Khóa Biên</strong>
-            <p>Gửi thư Mailpit & nạp OPNsense SOC_BLOCKLIST</p>
-            <div class="step-metric"><span class="closed-loop-pill">Closed-loop</span> Drop</div>
-          </div>
-        </div>
-      </article>
-
-      <article class="panel automation-map">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">AUTOMATION ROUTING</p>
-            <h2>When n8n is triggered</h2>
-          </div>
-          <span class="live-tag"><i></i> WEBHOOK READY</span>
-        </div>
-        <div class="route-grid">
-          <div class="route-card hot">
-            <span>HIGH / CRITICAL alert</span>
-            <strong>A11 creates notify_soc</strong>
-            <small>A11 → n8n /webhook/a11-soc-alert → Mailpit alert email</small>
-          </div>
-          <div class="route-card">
-            <span>Analyst approval</span>
-            <strong>Response action executes</strong>
-            <small>A11 → n8n /webhook/a11-soc-response → audit + response email</small>
-          </div>
-          <div class="route-card quiet">
-            <span>LOW / MEDIUM alert</span>
-            <strong>Monitor only</strong>
-            <small>Stored in Alert queue; no n8n alert notification is sent.</small>
-          </div>
-        </div>
-      </article>
 
       <div class="overview-grid">
         <article class="panel signal-panel">
           <div class="panel-head">
-            <div><p class="eyebrow">SEVERITY PROFILE</p><h2>Alert distribution</h2></div>
+            <div><h2>Phân bố mức độ cảnh báo</h2></div>
             <span class="live-tag"><i></i> LIVE</span>
           </div>
           <div class="severity-layout">
@@ -276,392 +120,279 @@
             <div class="severity-legend" id="severityLegend"></div>
           </div>
           <div class="volume-strip">
-            <div><span>CORRELATED EVENTS</span><strong id="metricEvents">0</strong></div>
-            <div><span>AUTOMATION</span><strong>ACTIVE</strong></div>
-            <div><span>DATA MODE</span><strong>LOCAL</strong></div>
+            <div><span>TỔNG SỰ KIỆN ĐÃ GOM</span><strong id="metricEvents">0</strong></div>
+            <div><span>CỬA SỔ TƯƠNG QUAN</span><strong>300 GIÂY</strong></div>
+            <div><span>TRIỂN KHAI</span><strong>CỤC BỘ</strong></div>
           </div>
         </article>
 
-        <article class="panel agent-panel">
+        <article class="panel source-panel">
           <div class="panel-head">
-            <div><p class="eyebrow">AGENT PIPELINE</p><h2>Decision chain</h2></div>
-            <span class="health-dot">healthy</span>
+            <div><h2>Nguồn log &amp; Bộ thu Syslog</h2></div>
+            <span id="syslogLiveBadge" class="source-state idle">Đang kiểm tra</span>
           </div>
-          <div class="agent-chain">
-            <div class="agent active"><i>01</i><span><b>Normalize</b><small>Multi-source schema</small></span></div>
-            <div class="chain-line"></div>
-            <div class="agent active"><i>02</i><span><b>Triage</b><small>Severity + correlation</small></span></div>
-            <div class="chain-line"></div>
-            <div class="agent active"><i>03</i><span><b>Enrich</b><small>IOC + asset + MITRE</small></span></div>
-            <div class="chain-line"></div>
-            <div class="agent active"><i>04</i><span><b>Respond</b><small>Human approval gate</small></span></div>
-          </div>
-          <div class="agent-note">
-            <span>SAFE EXECUTION POLICY</span>
-            <p>Block, isolate, and account-control actions remain gated until an analyst records a decision.</p>
+          <div class="source-body">
+            <div class="subhead-row">
+              <span>Nguồn log đã ghi nhận</span>
+              <strong id="sourceSummaryCount">0 nguồn</strong>
+            </div>
+            <div id="sourceCards" class="source-cards"></div>
+            <div class="subhead-row syslog-subhead">
+              <span>Bộ thu UDP Syslog</span>
+              <span id="syslogLastSeen" class="muted-inline">UDP/5514</span>
+            </div>
+            <div id="syslogCounters" class="syslog-counters"></div>
           </div>
         </article>
       </div>
 
       <article class="panel" id="overviewLatestPanel">
         <div class="panel-head">
-          <div><p class="eyebrow">REAL-TIME FEED</p><h2>Latest detections</h2></div>
-          <button class="text-button" data-jump="alerts">Open full queue →</button>
+          <div><h2>Cảnh báo mới nhất</h2></div>
+          <button class="text-button" data-jump="alerts">Xem toàn bộ danh sách →</button>
         </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Severity</th><th>Detection / attack type</th><th>Source → Asset</th><th>MITRE</th><th>Events</th><th>Last seen</th></tr></thead>
-          <tbody id="overviewAlertRows"></tbody>
-        </table></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mức độ</th>
+                <th>Phát hiện / Phân loại</th>
+                <th>Nguồn → Đích</th>
+                <th>MITRE</th>
+                <th>Số log</th>
+                <th>Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody id="overviewAlertRows"></tbody>
+          </table>
+        </div>
         <div id="overviewEmpty" class="empty-state">
-          <span>⌁</span><h3>No telemetry yet</h3>
-          <p>Run the lab scenario or send Apache, Suricata, Windows, HEC, or syslog events.</p>
+          <h3>Chưa có cảnh báo nào</h3>
+          <p>Chạy kịch bản tấn công từ Kali hoặc bấm "Chạy kịch bản thử" để kiểm tra.</p>
         </div>
       </article>
     </section>
 
-    <section class="view" id="view-pipeline">
-      <div class="pipeline-header-card panel">
-        <div class="pipeline-header-main">
-          <p class="eyebrow">KIẾN TRÚC & SƠ ĐỒ LUỒNG TOÀN CẢNH · 100% ON-PREMISE</p>
-          <h2>Sơ Đồ Luồng Hoạt Động Hệ Thống A11 Agentic SOC</h2>
-          <p class="pipeline-header-desc">
-            Quy trình khép kín từ lúc phát hiện gói tin thô tại biên mạng OPNsense và Apache Web, qua bộ lọc tương quan 300s,
-            chuỗi 6 tác nhân AI (ML Naive Bayes, Triage MITRE, RAG 10 Playbooks, Local LLM), đến chốt chặn an toàn HITL và tự động hóa SOAR.
-          </p>
-        </div>
-        <div class="pipeline-header-actions">
-          <button class="button primary" id="pipeRunDemoBtn">⌁ Chạy kịch bản Lab</button>
-          <a class="button secondary" href="http://192.168.1.10:8000/" target="_blank" rel="noopener">⌁ SOC (192.168.1.10:8000)</a>
-          <a class="button secondary" href="http://127.0.0.1:5678/workflow/" target="_blank" rel="noopener">⚙ n8n (127.0.0.1:5678/workflow/)</a>
-          <a class="button secondary" href="http://127.0.0.1:8025/" target="_blank" rel="noopener">✉ Mailpit (127.0.0.1:8025)</a>
-          <button class="button secondary" data-jump="response">⌾ Hàng đợi duyệt HITL</button>
-        </div>
-      </div>
-
-      <!-- Live metrics summary on top of pipeline -->
-      <div class="pipeline-metrics-bar">
-        <div class="pipe-stat-pill">
-          <span class="stat-dot green"></span>
-          <span>Thu nhận log:</span>
-          <strong id="pipeStatEvents">0</strong> sự kiện
-        </div>
-        <div class="pipe-stat-pill">
-          <span class="stat-dot amber"></span>
-          <span>Tương quan 300s:</span>
-          <strong id="pipeStatAlerts">0</strong> cảnh báo
-        </div>
-        <div class="pipe-stat-pill">
-          <span class="stat-dot cyan"></span>
-          <span>Suy luận ML Naive Bayes:</span>
-          <strong>0.515 ms</strong> (93.33% Acc)
-        </div>
-        <div class="pipe-stat-pill">
-          <span class="stat-dot red"></span>
-          <span>Sự cố nghiêm trọng:</span>
-          <strong id="pipeStatIncidents">0</strong> incidents
-        </div>
-        <div class="pipe-stat-pill">
-          <span class="stat-dot orange"></span>
-          <span>Chờ con người duyệt:</span>
-          <strong id="pipeStatActions">0</strong> actions
-        </div>
-        <div class="pipe-stat-pill">
-          <span class="stat-dot blue"></span>
-          <span>Tự động hóa SOAR:</span>
-          <strong>Active</strong> (n8n + Mailpit)
-        </div>
-      </div>
-
-      <!-- Master 5-Zone Flow Grid -->
-      <div class="master-flow-grid">
-        <!-- ZONE 1 -->
-        <article class="panel flow-zone-card zone-1">
-          <div class="zone-head">
-            <span class="zone-badge red">VÙNG MẠNG 1</span>
-            <h3>Hạ Tầng & Tấn Công</h3>
-            <p>WAN (Kali) ➜ OPNsense ➜ LAN (Ubuntu)</p>
-          </div>
-          <div class="zone-body">
-            <div class="flow-subnode attacker">
-              <div class="subnode-top">
-                <span class="subnode-tag red">KẺ TẤN CÔNG</span>
-                <strong>Kali Linux (192.168.228.128)</strong>
-              </div>
-              <p>Phát 15 kịch bản kiểm thử: Nmap SYN/UDP scan, Web OWASP SQLi/Traversal/.env/XSS, DoS Slowloris/Flood, Hydra SSH.</p>
-            </div>
-            <div class="flow-connector-down">▼ Gói tin chạm cổng biên WAN</div>
-            <div class="flow-subnode firewall">
-              <div class="subnode-top">
-                <span class="subnode-tag cyan">TƯỜNG LỬA BIÊN</span>
-                <strong>OPNsense (2-NIC)</strong>
-              </div>
-              <p>WAN 192.168.228.142 · LAN 192.168.1.1<br>PF Engine Default Deny · NAT Port 80 · Suricata IDS · Bảng động <code>SOC_BLOCKLIST</code>.</p>
-            </div>
-            <div class="flow-connector-down">▼ Chuyển tiếp cổng 80 vào LAN</div>
-            <div class="flow-subnode target">
-              <div class="subnode-top">
-                <span class="subnode-tag green">MỤC TIÊU & SOC</span>
-                <strong>Ubuntu SOC (192.168.1.10)</strong>
-              </div>
-              <p>SOC Web: <code>http://192.168.1.10:8000/</code> · n8n: <code>http://127.0.0.1:5678/workflow/</code> · Mailpit: <code>http://127.0.0.1:8025/</code>.</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- ZONE 2 -->
-        <article class="panel flow-zone-card zone-2">
-          <div class="zone-head">
-            <span class="zone-badge cyan">LỚP 1 & 2</span>
-            <h3>Thu Thập & Chuẩn Hóa</h3>
-            <p>Cơ chế nạp kép: UDP :5514 vs REST API</p>
-          </div>
-          <div class="zone-body">
-            <div class="flow-subnode branch-udp" data-jump="events">
-              <div class="subnode-top">
-                <span class="subnode-tag cyan">NHÁNH 1 · UDP :5514</span>
-                <strong>OPNsense filterlog</strong>
-              </div>
-              <p>Datagram Socket UDP bất đồng bộ <code>SyslogProtocol</code> ➜ Hàm <code>_opnsense_filterlog()</code> tách 17 trường CSV (Bắt Nmap Port Scan & DoS L3/L4).</p>
-            </div>
-            <div class="flow-subnode branch-rest" data-jump="events">
-              <div class="subnode-top">
-                <span class="subnode-tag amber">NHÁNH 2 · REST API</span>
-                <strong>Apache Shipper</strong>
-              </div>
-              <p>Tail <code>/var/log/apache2/access.log</code> ➜ HTTP POST <code>:8000/api/v1/ingest</code> (X-API-Key) ➜ Hàm <code>_apache()</code> quét <code>SUSPICIOUS_PATH</code> (Bắt SQLi, XSS, .env L7).</p>
-            </div>
-            <div class="flow-connector-down">▼ Hội tụ lược đồ chung</div>
-            <div class="flow-subnode schema" data-jump="events">
-              <div class="subnode-top">
-                <span class="subnode-tag blue">UNIFIED SCHEMA</span>
-                <strong>NormalizedEvent</strong>
-              </div>
-              <p>id, timestamp, source, event_type, src_ip, dest_ip, dest_port, proto, action, message, raw_text.</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- ZONE 3 -->
-        <article class="panel flow-zone-card zone-3">
-          <div class="zone-head">
-            <span class="zone-badge amber">LỚP 3</span>
-            <h3>Tương Quan & Lọc Nhiễu</h3>
-            <p>Sliding Window 300s & Giảm Báo Động Giả</p>
-          </div>
-          <div class="zone-body">
-            <div class="flow-subnode fp" data-jump="alerts">
-              <div class="subnode-top">
-                <span class="subnode-tag amber">BĂM ĐỊNH DANH</span>
-                <strong>Fingerprint SHA-256</strong>
-              </div>
-              <p><code>fingerprint()</code> tại parsers.py:L406 băm 6 trường: src_ip + dst_ip + dst_port + proto + event_type + rule_id.</p>
-            </div>
-            <div class="flow-subnode window" data-jump="alerts">
-              <div class="subnode-top">
-                <span class="subnode-tag cyan">CỬA SỔ TRƯỢT 300S</span>
-                <strong>Sliding Window</strong>
-              </div>
-              <p>pipeline.py:L82-96: Nếu trùng fingerprint trong 300s ➜ cộng dồn <code>event_count += 1</code>. Nén >95% bão cảnh báo trùng lặp!</p>
-            </div>
-            <div class="flow-subnode enrich" data-jump="alerts">
-              <div class="subnode-top">
-                <span class="subnode-tag green">LÀM GIÀU & LỌC NHIỄU</span>
-                <strong>Enrichment & Anti-FP</strong>
-              </div>
-              <p>Tra cứu <code>assets.json</code> & <code>iocs.json</code>. Cờ <code>firewall_ml_eligible</code> tự động bỏ qua DNS (53), DHCP (67), NTP (123) nội bộ.</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- ZONE 4 -->
-        <article class="panel flow-zone-card zone-4">
-          <div class="zone-head">
-            <span class="zone-badge purple">LỚP 4 AI</span>
-            <h3>Trái Tim Đa Tác Nhân AI</h3>
-            <p>Học máy Naive Bayes, Triage, RAG & LLM</p>
-          </div>
-          <div class="zone-body">
-            <div class="flow-subnode ml" data-jump="incidents">
-              <div class="subnode-top">
-                <span class="subnode-tag cyan">AGENT 1 · HỌC MÁY</span>
-                <strong>Multinomial Naive Bayes</strong>
-              </div>
-              <p>0.515 ms/ev trên CPU (~1.942 eps) · Acc 93.33% · Trích xuất Bigram + nhãn tần suất <code>event_volume:high</code> (>= 50).</p>
-            </div>
-            <div class="flow-subnode triage" data-jump="incidents">
-              <div class="subnode-top">
-                <span class="subnode-tag red">AGENT 2 · TRIAGE</span>
-                <strong>5 Nhánh Luật Mức HIGH</strong>
-              </div>
-              <p>triage.py: L67 Web >= 5 (T1190), L201 DoS >= 50 (T1498), L241 Scan >= 20 (T1046), L365 Auth fail >= 10, L428 IOC.</p>
-            </div>
-            <div class="flow-subnode rag" data-jump="incidents">
-              <div class="subnode-top">
-                <span class="subnode-tag purple">AGENT 3 & 4 · RAG & LLM</span>
-                <strong>10 Playbooks + Qwen2.5</strong>
-              </div>
-              <p>rag.py tìm SOP không ảo giác (+0.03 title bonus). Ollama Qwen2.5 On-Premise kèm fallback dự phòng 1 ms.</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- ZONE 5 -->
-        <article class="panel flow-zone-card zone-5">
-          <div class="zone-head">
-            <span class="zone-badge orange">LỚP 5 & 6</span>
-            <h3>Chốt Chặn HITL & SOAR</h3>
-            <p>Phê duyệt con người, n8n, Mailpit & Khóa Biên</p>
-          </div>
-          <div class="zone-body">
-            <div class="flow-subnode hitl" data-jump="response">
-              <div class="subnode-top">
-                <span class="subnode-tag red">CHỐT CHẶN AN TOÀN</span>
-                <strong>Human-in-the-Loop</strong>
-              </div>
-              <p><code>is_safe_block_target()</code> cấm khóa IP riêng tư RFC1918 / Loopback. Bắt buộc Admin bấm "Approve" trên Web.</p>
-            </div>
-            <div class="flow-subnode soar-auto" data-jump="response">
-              <div class="subnode-top">
-                <span class="subnode-tag amber">SOAR NHÁNH 1 (TỰ ĐỘNG)</span>
-                <strong>n8n + Mailpit</strong>
-              </div>
-              <p>Bắn Webhook sang n8n (<code>http://127.0.0.1:5678/workflow/</code>) ➜ Định dạng mẫu HTML ➜ Chuyển tiếp email cảnh báo về Mailpit (<code>http://127.0.0.1:8025/</code>).</p>
-            </div>
-            <div class="flow-subnode soar-block" data-jump="response">
-              <div class="subnode-top">
-                <span class="subnode-tag green">SOAR NHÁNH 2 (DUYỆT)</span>
-                <strong>Khóa IP OPNsense Biên</strong>
-              </div>
-              <p>Admin bấm Approve ➜ <code>ResponseExecutor</code> gọi REST API OPNsense ➜ Nạp IP vào bảng <code>SOC_BLOCKLIST</code> drop ngay tại WAN!</p>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- Closed-Loop Feedback Strip -->
-      <div class="feedback-closed-loop panel">
-        <div class="feedback-icon">↺</div>
-        <div class="feedback-content">
-          <strong>VÒNG LẶP PHÒNG THỦ KHÉP KÍN (CLOSED-LOOP AUTONOMOUS DEFENSE):</strong>
-          <span>Khi quản trị viên duyệt lệnh chặn tại Cột 5, hệ thống gọi API OPNsense nạp IP tấn công vào bảng <code>SOC_BLOCKLIST</code> tại Cột 1 ➜ Tường lửa ngắt ngay kết nối của Kali tại biên mạng, hoàn tất chu trình tự vệ an toàn!</span>
-        </div>
-        <button class="button primary small" data-jump="response">Xem tác vụ chờ duyệt →</button>
-      </div>
-    </section>
-
+    <!-- VIEW 2: ALERT QUEUE -->
     <section class="view" id="view-alerts">
       <article class="panel">
         <div class="panel-head toolbar-head">
-          <div><p class="eyebrow">DETECTION WORKBENCH</p><h2>Alert queue</h2></div>
+          <div><h2>Danh sách cảnh báo (Alert Queue)</h2></div>
           <div class="filters">
             <select id="severityFilter" aria-label="Lọc theo mức độ">
-              <option value="">All severity</option><option>critical</option><option>high</option><option>medium</option><option>low</option>
+              <option value="">Tất cả mức độ</option>
+              <option value="critical">CRITICAL</option>
+              <option value="high">HIGH</option>
+              <option value="medium">MEDIUM</option>
+              <option value="low">LOW</option>
             </select>
             <select id="statusFilter" aria-label="Lọc theo trạng thái">
-              <option value="">All status</option><option>open</option><option>investigating</option><option>contained</option><option>closed</option><option>false_positive</option>
+              <option value="">Tất cả trạng thái</option>
+              <option value="open">open</option>
+              <option value="investigating">investigating</option>
+              <option value="contained">contained</option>
+              <option value="closed">closed</option>
+              <option value="false_positive">false_positive</option>
             </select>
           </div>
         </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Severity</th><th>Detection / attack type</th><th>Source / Direction</th><th>Destination / Asset</th><th>Confidence</th><th>Status</th><th>Last seen</th></tr></thead>
-          <tbody id="alertRows"></tbody>
-        </table></div>
-        <div id="alertEmpty" class="empty-state compact"><p>No matching alerts.</p></div>
-      </article>
-    </section>
-
-    <section class="view" id="view-events">
-      <article class="panel event-workbench">
-        <div class="panel-head toolbar-head">
-          <div><p class="eyebrow">TELEMETRY / RAW EVIDENCE</p><h2>Security events</h2><p class="panel-subtitle">Bản ghi từng event đã lưu; khác với Alert queue vốn gom các event liên quan thành alert.</p></div>
-          <div class="filters"><label for="eventSourceFilter">Nguồn</label><select id="eventSourceFilter"><option value="">Tất cả nguồn</option></select><span id="eventResultCount" class="source-summary-count">0 events</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mức độ</th>
+                <th>Phát hiện / Phân loại</th>
+                <th>IP Nguồn</th>
+                <th>IP Đích / Tài sản</th>
+                <th>Độ tin cậy</th>
+                <th>Trạng thái</th>
+                <th>Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody id="alertRows"></tbody>
+          </table>
         </div>
-        <div class="table-wrap"><table class="event-table">
-          <thead><tr><th>Thời điểm nhận</th><th>Nguồn</th><th>Loại sự kiện</th><th>Alert liên quan</th><th>Raw evidence</th><th></th></tr></thead>
-          <tbody id="eventRows"></tbody>
-        </table></div>
-        <div id="eventEmpty" class="empty-state compact"><h3>Chưa có event nào được lưu</h3><p>Nếu OPNsense đã gửi Syslog, xem bộ đếm ở Overview và log API. Có thể listener đang nghe UDP 5514/514 nhưng firewall chưa forward tới Ubuntu.</p></div>
+        <div id="alertEmpty" class="empty-state compact">
+          <p>Không có cảnh báo phù hợp bộ lọc.</p>
+        </div>
       </article>
     </section>
 
-    <section class="view" id="view-incidents">
-      <div class="section-heading"><div><p class="eyebrow">CASE MANAGEMENT</p><h2>Active incidents</h2></div></div>
-      <div class="card-grid" id="incidentCards"></div>
-      <div id="incidentEmpty" class="panel empty-state"><span>◇</span><h3>No incidents</h3><p>High and critical alerts automatically open a case.</p></div>
+    <!-- VIEW 3: RAW EVENTS -->
+    <section class="view" id="view-events">
+      <article class="panel">
+        <div class="panel-head toolbar-head">
+          <div>
+            <h2>Nhật ký sự kiện gốc (Raw Events)</h2>
+          </div>
+          <div class="filters">
+            <select id="eventSourceFilter" aria-label="Lọc theo nguồn log">
+              <option value="">Tất cả nguồn</option>
+            </select>
+            <span id="eventResultCount" class="count-pill">0 bản ghi</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="event-table">
+            <thead>
+              <tr>
+                <th>Thời điểm nhận</th>
+                <th>Nguồn</th>
+                <th>Loại sự kiện</th>
+                <th>Alert liên quan</th>
+                <th>Nội dung log gốc</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+        </div>
+        <div id="eventEmpty" class="empty-state compact">
+          <h3>Chưa có sự kiện nào được lưu</h3>
+          <p>Kiểm tra kết nối Syslog UDP 5514 từ OPNsense/Ubuntu hoặc dịch vụ Apache Shipper.</p>
+        </div>
+      </article>
     </section>
 
+    <!-- VIEW 4: INCIDENTS -->
+    <section class="view" id="view-incidents">
+      <div class="section-heading">
+        <h2>Hồ sơ sự cố (Active Incidents)</h2>
+      </div>
+      <div class="card-grid" id="incidentCards"></div>
+      <div id="incidentEmpty" class="panel empty-state">
+        <h3>Chưa có sự cố nào</h3>
+        <p>Hệ thống tự động mở Incident khi cảnh báo đạt mức HIGH hoặc CRITICAL.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RESPONSE (HITL) -->
     <section class="view" id="view-response">
       <div class="section-heading">
-        <div><p class="eyebrow">HUMAN-IN-THE-LOOP</p><h2>Response approvals</h2></div>
-        <span class="policy-chip">POLICY: APPROVAL REQUIRED</span>
+        <h2>Hàng đợi phê duyệt phản ứng (Human-in-the-Loop)</h2>
+        <span class="policy-chip">BẮT BUỘC CON NGƯỜI PHÊ DUYỆT</span>
       </div>
       <div class="response-layout">
         <div id="actionCards" class="action-list"></div>
         <aside class="panel policy-panel">
-          <p class="eyebrow">EXECUTION GUARDRAILS</p>
-          <h3>Safety before speed.</h3>
+          <h3>Nguyên tắc an toàn HITL</h3>
           <ul>
-            <li>Private and invalid IPs are never blocked.</li>
-            <li>Every analyst decision is immutable in the audit trail.</li>
-            <li>Dry-run is the default execution adapter.</li>
-            <li>OPNsense credentials stay in server-side environment variables.</li>
+            <li>Không tự động khóa IP nội bộ hoặc địa chỉ không hợp lệ.</li>
+            <li>Mọi quyết định Approve / Reject đều ghi bất biến vào Audit Trail.</li>
+            <li>Cần đăng nhập bằng <code>SOC_ADMIN_TOKEN</code> để thực hiện phê duyệt.</li>
           </ul>
         </aside>
       </div>
-      <div id="actionEmpty" class="panel empty-state"><span>⌾</span><h3>Approval queue clear</h3><p>No disruptive response is waiting.</p></div>
+      <div id="actionEmpty" class="panel empty-state">
+        <h3>Không có hành động chờ duyệt</h3>
+        <p>Tất cả yêu cầu phản ứng rủi ro cao đã được xử lý.</p>
+      </div>
     </section>
 
+    <!-- VIEW 6: AUDIT TRAIL -->
     <section class="view" id="view-audit">
       <article class="panel">
-        <div class="panel-head"><div><p class="eyebrow">IMMUTABLE OPERATIONS LOG</p><h2>Audit trail</h2></div></div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Object</th><th>Outcome</th></tr></thead>
-          <tbody id="auditRows"></tbody>
-        </table></div>
+        <div class="panel-head">
+          <div><h2>Nhật ký kiểm toán (Audit Trail)</h2></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời điểm</th>
+                <th>Chủ thể</th>
+                <th>Hành động</th>
+                <th>Đối tượng</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="auditRows"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 7: PIPELINE FLOW (GỌN SẠCH, NỀN SÁNG, DỄ TRÌNH BÀY) -->
+    <section class="view" id="view-pipeline">
+      <article class="panel pipeline-summary-panel">
+        <div class="panel-head">
+          <div><h2>Luồng xử lý dữ liệu A11 Agentic SOC</h2></div>
+          <button class="button primary" id="pipeRunDemoBtn">Chạy kịch bản thử</button>
+        </div>
+        <div class="pipeline-steps-clean">
+          <div class="pipe-stage" data-jump="events">
+            <span class="stage-num">01</span>
+            <h3>Thu thập &amp; Chuẩn hóa</h3>
+            <p>Nhận log từ OPNsense (UDP 5514), Apache Shipper (HTTP 8000), Ubuntu auth.log và chuẩn hóa lược đồ chung.</p>
+            <div class="stage-stat"><strong id="pipeStatEvents">0</strong> sự kiện</div>
+          </div>
+          <div class="pipe-stage" data-jump="alerts">
+            <span class="stage-num">02</span>
+            <h3>Tương quan 300s</h3>
+            <p>Gom nhóm sự kiện trùng SHA-256 fingerprint trong cửa sổ 300 giây, chống bão cảnh báo.</p>
+            <div class="stage-stat"><strong id="pipeStatAlerts">0</strong> cảnh báo</div>
+          </div>
+          <div class="pipe-stage" data-jump="incidents">
+            <span class="stage-num">03</span>
+            <h3>Đa tác nhân AI</h3>
+            <p>Enrichment (Asset/IOC) + ML Naive Bayes + Triage (Luật/MITRE) + RAG (10 Playbook) + Ollama LLM.</p>
+            <div class="stage-stat"><strong id="pipeStatIncidents">0</strong> sự cố</div>
+          </div>
+          <div class="pipe-stage" data-jump="response">
+            <span class="stage-num">04</span>
+            <h3>HITL &amp; SOAR</h3>
+            <p>Tự động gửi email cảnh báo qua n8n → Mailpit; khóa IP rủi ro cao bắt buộc qua cổng duyệt HITL.</p>
+            <div class="stage-stat"><strong id="pipeStatActions">0</strong> chờ duyệt</div>
+          </div>
+        </div>
       </article>
     </section>
   </main>
 
+  <!-- AUTH MODAL -->
   <dialog id="authDialog" class="modal auth-modal">
     <form method="dialog" id="authForm">
       <div class="modal-mark">A11</div>
-      <p class="eyebrow">SECURE LOCAL CONSOLE</p>
-      <h2>Authenticate to continue</h2>
-      <p class="muted">Enter the <code>SOC_ADMIN_TOKEN</code> configured on the server.</p>
-      <label>Admin token<input id="tokenInput" type="password" autocomplete="current-password" required placeholder="SOC_ADMIN_TOKEN"></label>
+      <h2>Đăng nhập bảng điều khiển SOC</h2>
+      <p class="muted">Nhập mã xác thực <code>SOC_ADMIN_TOKEN</code> đã cấu hình trên máy chủ.</p>
+      <label>
+        Mã quản trị (Admin Token)
+        <input id="tokenInput" type="password" autocomplete="current-password" required placeholder="Nhập SOC_ADMIN_TOKEN">
+      </label>
       <p id="authError" class="form-error"></p>
-      <button class="button primary full" value="default">Unlock console</button>
+      <button class="button primary full" value="default">Mở khóa giao diện</button>
     </form>
   </dialog>
 
+  <!-- DETAIL MODAL -->
   <dialog id="detailDialog" class="modal detail-modal">
     <button class="modal-close" id="detailClose" aria-label="Đóng">×</button>
     <div id="detailContent"></div>
   </dialog>
 
+  <!-- HITL DECISION MODAL -->
   <dialog id="decisionDialog" class="modal decision-modal">
     <form method="dialog" id="decisionForm">
-      <p class="eyebrow">RECORDED ANALYST DECISION</p>
-      <h2 id="decisionTitle">Approve response</h2>
+      <h2 id="decisionTitle">Phê duyệt phản ứng</h2>
       <input type="hidden" id="decisionActionId">
       <input type="hidden" id="decisionValue">
-      <label>Analyst name<input id="analystInput" required minlength="2" value="SOC Analyst"></label>
-      <label>Reason / note<textarea id="decisionReason" rows="4" placeholder="Evidence and rationale for this decision"></textarea></label>
+      <label>
+        Tên chuyên viên (Analyst)
+        <input id="analystInput" required minlength="2" value="SOC Analyst">
+      </label>
+      <label>
+        Lý do / Ghi chú kiểm chứng
+        <textarea id="decisionReason" rows="4" placeholder="Ghi rõ bằng chứng log gốc và lý do phê duyệt hoặc từ chối"></textarea>
+      </label>
       <p id="decisionWarning" class="decision-warning"></p>
       <div class="modal-actions">
-        <button type="button" class="button secondary" id="decisionCancel">Cancel</button>
-        <button class="button primary" id="decisionSubmit" value="default">Confirm decision</button>
+        <button type="button" class="button secondary" id="decisionCancel">Hủy</button>
+        <button class="button primary" id="decisionSubmit" value="default">Xác nhận</button>
       </div>
     </form>
   </dialog>
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
-  <aside class="quick-dock" aria-label="SOC quick reference">
-    <span><b>OPNsense</b> 192.168.228.142 (WAN) / 192.168.1.1 (LAN)</span>
-    <span><b>A11 SOC</b> <a href="http://192.168.1.10:8000/" target="_blank" rel="noopener">http://192.168.1.10:8000/</a></span>
-    <span><b>n8n</b> <a href="http://127.0.0.1:5678/workflow/" target="_blank" rel="noopener">http://127.0.0.1:5678/workflow/</a></span>
-    <span><b>Mailpit</b> <a href="http://127.0.0.1:8025/" target="_blank" rel="noopener">http://127.0.0.1:8025/</a></span>
-  </aside>
-  <script src="/app.js?v=flow-soc-2"></script>
+  <script src="/app.js?v=light-clean-1"></script>
 </body>
 </html>
